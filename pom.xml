@@ -185,7 +185,7 @@
                         <path>
                             <groupId>org.mapstruct</groupId>
                             <artifactId>mapstruct-processor</artifactId>
-                            <version>1.6.3</version>
+                            <version>1.7.0</version>
                         </path>
                         <path>
                             <groupId>com.querydsl</groupId>
