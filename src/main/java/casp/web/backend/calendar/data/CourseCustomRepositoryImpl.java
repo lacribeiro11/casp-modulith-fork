@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.core.MongoOperations;
 import org.springframework.data.mongodb.core.aggregation.Aggregation;
+import org.springframework.data.mongodb.core.aggregation.DateOperators;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.stereotype.Repository;
 
@@ -73,6 +74,8 @@ class CourseCustomRepositoryImpl extends BaseEventCustomRepositoryImpl<Course> i
         var dhhEntityStatusFieldName = "%s.%s".formatted(dhhInfo,
                 SPACE.dogHasHandler.entityStatus.getMetadata().getName());
 
+        var yearWithTimeZone = DateOperators.Year.yearOf("%s.%s".formatted(participantsFieldName, paidDateFieldName))
+                .withTimezone(DateOperators.Timezone.valueOf(zoneId.getId()));
         var aggregation = Aggregation.newAggregation(
                 Aggregation.unwind(participantsFieldName), Aggregation.lookup("dogHasHandler", dogHasHandlerIdFieldName,
                         AGGREGATION_ID,
@@ -81,7 +84,7 @@ class CourseCustomRepositoryImpl extends BaseEventCustomRepositoryImpl<Course> i
                 Aggregation.match(Criteria.where(COURSE.entityStatus.getMetadata().getName()).is(EntityStatus.ACTIVE.name())
                         .and(dhhEntityStatusFieldName).is(EntityStatus.ACTIVE.name())),
                 Aggregation.project()
-                        .and("%s.%s".formatted(participantsFieldName, paidDateFieldName)).extractYear().as(paidDateFieldName)
+                        .and(yearWithTimeZone).as(paidDateFieldName)
                         .and("%s.%s".formatted(participantsFieldName, paidPriceFieldName)).as(paidPriceFieldName),
                 Aggregation.match(Criteria.where(paidDateFieldName).in(twoYearsAgo, lastYear, thisYear)),
                 Aggregation.group(paidDateFieldName).sum(paidPriceFieldName).as(TOTAL_PAID)

@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.core.MongoOperations;
 import org.springframework.data.mongodb.core.aggregation.Aggregation;
+import org.springframework.data.mongodb.core.aggregation.DateOperators;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.repository.support.SpringDataMongodbQuery;
 import org.springframework.stereotype.Repository;
@@ -87,11 +88,13 @@ class MemberCustomRepositoryImpl implements MemberCustomRepository {
         var paidDateFieldName = MEMBERSHIP_FEE.paidDate.getMetadata().getName();
         var paidPriceFieldName = MEMBERSHIP_FEE.paidPrice.getMetadata().getName();
 
+        var yearWithTimeZone = DateOperators.Year.yearOf("%s.%s".formatted(membershipFeeFieldName, paidDateFieldName))
+                .withTimezone(DateOperators.Timezone.valueOf(zoneId.getId()));
         var aggregation = Aggregation.newAggregation(
                 Aggregation.match(Criteria.where(MEMBER.entityStatus.getMetadata().getName()).is(EntityStatus.ACTIVE.name())),
                 Aggregation.unwind(membershipFeeFieldName),
                 Aggregation.project()
-                        .and("%s.%s".formatted(membershipFeeFieldName, paidDateFieldName)).extractYear().as(paidDateFieldName)
+                        .and(yearWithTimeZone).as(paidDateFieldName)
                         .and("%s.%s".formatted(membershipFeeFieldName, paidPriceFieldName)).as(paidPriceFieldName),
                 Aggregation.match(Criteria.where(paidDateFieldName).in(twoYearsAgo, lastYear, thisYear)),
                 Aggregation.group(paidDateFieldName).sum(paidPriceFieldName).as(TOTAL_PAID)

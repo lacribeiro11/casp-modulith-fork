@@ -12,10 +12,10 @@ import java.time.temporal.TemporalAdjusters;
 
 public enum CalendarFixture {
     ;
-    private static final LocalDate NOW = LocalDate.now();
+    public static final ZoneId ZONE_ID = ZoneId.of("Europe/Vienna");
+    private static final LocalDate NOW = LocalDate.now(ZONE_ID);
     private static final int ACTUAL_MONTH = NOW.getMonthValue();
     public static final int ACTUAL_YEAR = NOW.getYear();
-    public static final ZoneId ZONE_ID = ZoneId.of("Europe/Vienna");
 
     public static CalendarEntry createCalendarEntry() {
         return createCalendarEntryPlusYears(0);
